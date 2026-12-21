@@ -29,4 +29,3 @@ jobs:
       kibot_config: "granit.kibot.yaml"
       assembly_dir: "mechanical"
       site_base_url: "https://laenzlinger.github.io/granit"
-

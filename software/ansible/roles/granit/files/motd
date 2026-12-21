@@ -9,4 +9,3 @@
   Status:   systemctl status granit-cycle.timer
   Logs:     ls /var/log/granit/
   Manual:   sudo /usr/local/bin/granit-sync.sh
-

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Convert HDD STL files to STEP. Run with: freecadcmd mechanical/stl2step.py"""
+
 import os
 import Mesh
 import Part

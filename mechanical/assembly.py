@@ -92,8 +92,12 @@ def split_pcb(pcb_shape):
             ics.append(s)
         else:
             parts.append(s)
-    return [("PCB_Board", board), ("PCB_ICs", ics),
-            ("PCB_Parts", parts), ("PCB_Conn", conns)]
+    return [
+        ("PCB_Board", board),
+        ("PCB_ICs", ics),
+        ("PCB_Parts", parts),
+        ("PCB_Conn", conns),
+    ]
 
 
 def build_variant(name, cfg):
@@ -108,8 +112,8 @@ def build_variant(name, cfg):
     case_obj = doc.addObject("Part::Feature", "Case")
     case_obj.Shape = case_solid
     case_obj.Placement = FreeCAD.Placement(
-        FreeCAD.Vector(case_solid.BoundBox.XLength + 20, 0, 0),
-        FreeCAD.Rotation())
+        FreeCAD.Vector(case_solid.BoundBox.XLength + 20, 0, 0), FreeCAD.Rotation()
+    )
 
     # ── Belly plate (in position) ──
     lid_solid = load_stl_solid(cfg["lid_file"])
@@ -122,16 +126,17 @@ def build_variant(name, cfg):
     ep_obj = doc.addObject("Part::Feature", "EndPlate_Back")
     ep_obj.Shape = ep_solid
     ep_obj.Placement = FreeCAD.Placement(
-        FreeCAD.Vector(0, 0, -(case_length/2 + 0.75)),
-        FreeCAD.Rotation())
+        FreeCAD.Vector(0, 0, -(case_length / 2 + 0.75)), FreeCAD.Rotation()
+    )
     # Front (cutout)
     fp_solid = load_stl_solid(cfg["endplate_cutout_file"])
     fp_bb = fp_solid.BoundBox
     fp_obj = doc.addObject("Part::Feature", "EndPlate_Front")
     fp_obj.Shape = fp_solid
     fp_obj.Placement = FreeCAD.Placement(
-        FreeCAD.Vector(-fp_bb.XLength/2, -fp_bb.YLength/2, case_length/2 + 0.75),
-        FreeCAD.Rotation())
+        FreeCAD.Vector(-fp_bb.XLength / 2, -fp_bb.YLength / 2, case_length / 2 + 0.75),
+        FreeCAD.Rotation(),
+    )
 
     # ── PCB + HDD placement (layout-dependent) ──
     pcb_shape = Part.read(PCB_FILE)
@@ -146,16 +151,19 @@ def build_variant(name, cfg):
         # HDD
         hdd_rot = RZ(90).multiply(RY(90))
         hdd_placed = pcb_shape.transformed(
-            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), hdd_rot).toMatrix())
+            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), hdd_rot).toMatrix()
+        )
         hdd_shape = Part.read(cfg["hdd_file"])
         hdd_placed = hdd_shape.transformed(
-            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), hdd_rot).toMatrix())
+            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), hdd_rot).toMatrix()
+        )
         hbb = hdd_placed.BoundBox
         hdd_y_bottom = case_bottom + hdd_rail_h
         hdd_offset = FreeCAD.Vector(
             -(hbb.XMin + hbb.XMax) / 2,
             hdd_y_bottom - hbb.YMin,
-            case_length/2 - hbb.ZMax)
+            case_length / 2 - hbb.ZMax,
+        )
         hdd_obj = doc.addObject("Part::Feature", "HDD")
         hdd_obj.Shape = hdd_shape
         hdd_obj.Placement = FreeCAD.Placement(hdd_offset, hdd_rot)
@@ -163,13 +171,15 @@ def build_variant(name, cfg):
         # PCB (upside down, connectors face end plate)
         pcb_rot = RY(-90).multiply(RX(90))
         pcb_placed = pcb_shape.transformed(
-            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), pcb_rot).toMatrix())
+            FreeCAD.Placement(FreeCAD.Vector(0, 0, 0), pcb_rot).toMatrix()
+        )
         pbb = pcb_placed.BoundBox
         pcb_y_bottom = hdd_y_bottom + hdd_height + gap_h - 2.5
         pcb_offset = FreeCAD.Vector(
             -(pbb.XMin + pbb.XMax) / 2,
             pcb_y_bottom - pbb.YMin,
-            case_length/2 - pbb.ZMax)
+            case_length / 2 - pbb.ZMax,
+        )
         pcb_pl = FreeCAD.Placement(pcb_offset, pcb_rot)
 
     else:  # side_by_side
@@ -182,8 +192,8 @@ def build_variant(name, cfg):
         # PCB
         pcb_rot = rot(RZ(90), RX(-90), RY(180))
         pcb_pl = FreeCAD.Placement(
-            FreeCAD.Vector(70.3, belly_y + standoff - 4.5, pcb_z_sata - 21.5),
-            pcb_rot)
+            FreeCAD.Vector(70.3, belly_y + standoff - 4.5, pcb_z_sata - 21.5), pcb_rot
+        )
 
         # HDD
         sata_y = cfg["hdd_sata_center_y"]
@@ -192,9 +202,11 @@ def build_variant(name, cfg):
         hdd_obj = doc.addObject("Part::Feature", "HDD")
         hdd_obj.Shape = hdd_shape
         hdd_obj.Placement = FreeCAD.Placement(
-            FreeCAD.Vector(-sata_y, belly_y + standoff - 4,
-                           pcb_z_sata - gap - hdd_length),
-            hdd_rot)
+            FreeCAD.Vector(
+                -sata_y, belly_y + standoff - 4, pcb_z_sata - gap - hdd_length
+            ),
+            hdd_rot,
+        )
 
     # Place PCB parts
     for label, solids in split_pcb(pcb_shape):

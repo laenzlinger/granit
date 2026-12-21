@@ -41,7 +41,11 @@ segments = []
 points = []
 
 for track in board.GetTracks():
-    hw = track.GetWidth() // 2 if not isinstance(track, pcbnew.PCB_VIA) else VIA_DIA_NM // 2
+    hw = (
+        track.GetWidth() // 2
+        if not isinstance(track, pcbnew.PCB_VIA)
+        else VIA_DIA_NM // 2
+    )
     s = track.GetStart()
     if isinstance(track, pcbnew.PCB_VIA):
         points.append((s.x, s.y, hw + clearance))

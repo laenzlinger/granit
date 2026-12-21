@@ -3,3 +3,19 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+        exclude: '(?i)\.(kicad_sch|kicad_mod|kicad_pcb|kicad_pro|stp|step|scad|svg|png|jpe?g|gif|pdf|fcstd|wrl)$'
+      - id: trailing-whitespace
+        exclude: '(?i)\.(kicad_sch|kicad_mod|kicad_pcb|kicad_pro|stp|step|scad|svg|png|jpe?g|gif|pdf|fcstd|wrl)$'
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-format
