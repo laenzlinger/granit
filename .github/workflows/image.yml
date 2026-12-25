@@ -6,18 +6,18 @@ on:
     paths:
       - "software/**"
       - ".github/workflows/image.yml"
+  schedule:
+    # Monthly, to notice breakage from runner or package changes
+    - cron: "17 4 1 * *"
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-26.04 ships Docker 29.4.2, which breaks networking in the 32-bit
+    # container pi-gen uses: https://github.com/actions/runner-images/issues/14790
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-
-      - name: Install QEMU for ARM emulation
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static
-          sudo ln -sf /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 
       - name: Build image
         working-directory: software
