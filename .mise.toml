@@ -1,8 +1,8 @@
 [tools]
 hugo = "0.160.1"
 go = "1.26"
-node = "latest"
-"github:laenzlinger/openpnp-tools" = "latest"
+node = "24"
+"github:laenzlinger/openpnp-tools" = "0.6.1"
 
 [env]
 INVENTREE_URL = "https://inventory.laenzlinger.net"

@@ -4,10 +4,10 @@ help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 serve: ## Serve site locally with live reload
-	hugo mod get && hugo server -D --navigateToChanged
+	mise exec -- hugo mod get && mise exec -- hugo server -D --navigateToChanged
 
 build: ## Build the site
-	hugo mod get && hugo --minify
+	mise exec -- hugo mod get && mise exec -- hugo --minify
 
 clean: ## Clean generated files
 	rm -rf public resources static/3D static/Assembly \
