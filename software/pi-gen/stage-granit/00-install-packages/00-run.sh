@@ -11,6 +11,7 @@ apt-get install -y --no-install-recommends \
     fail2ban \
     ufw \
     i2c-tools \
+    util-linux-extra \
     python3-smbus \
     ansible
 EOF
