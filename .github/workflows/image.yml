@@ -14,6 +14,31 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Diagnose container DNS (temporary)
+        run: |
+          set +e
+          cat /etc/resolv.conf; resolvectl status | head -30
+          cat /etc/docker/daemon.json; docker version --format '{{.Server.Version}}'
+          docker network create diag
+          t() { n=$1; shift; timeout 40 docker run --rm "$@" >"/tmp/$n.log" 2>&1; echo "RESULT $n exit=$?"; }
+          q='cat /etc/resolv.conf; getent ahostsv4 deb.debian.org'
+          a=docker.io/debian:trixie; i=docker.io/i386/debian:trixie
+          docker pull -q $a; docker pull -q --platform linux/386 $i
+          t amd64-bridge $a sh -c "$q" &
+          t i386-bridge --platform linux/386 $i sh -c "$q" &
+          t amd64-usernet --network diag $a sh -c "$q" &
+          t i386-usernet --network diag --platform linux/386 $i sh -c "$q" &
+          t amd64-host --network host $a sh -c "$q" &
+          t i386-host --network host --platform linux/386 $i sh -c "$q" &
+          t amd64-bridge-azuredns --dns 168.63.129.16 $a sh -c "$q" &
+          t i386-bridge-azuredns --dns 168.63.129.16 --platform linux/386 $i sh -c "$q" &
+          t amd64-bridge-tcp $a bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' &
+          t i386-bridge-tcp --platform linux/386 $i bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' &
+          wait
+          tail -n +1 /tmp/*-*.log
+          sudo iptables -S FORWARD; sudo iptables -S DOCKER-USER; sudo nft list ruleset | head -150
+          exit 1
+
       - name: Build image
         working-directory: software
         run: make build
