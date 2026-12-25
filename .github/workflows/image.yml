@@ -6,6 +6,9 @@ on:
     paths:
       - "software/**"
       - ".github/workflows/image.yml"
+  schedule:
+    # Monthly, to notice breakage from runner or package changes
+    - cron: "17 4 1 * *"
   workflow_dispatch:
 
 jobs:
