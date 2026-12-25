@@ -2,18 +2,25 @@
 .PHONY: help build provision clean
 
 PIGEN_DIR := pi-gen-upstream
+PIGEN_REPO := https://github.com/RPi-Distro/pi-gen.git
+PIGEN_COMMIT := ef670ac8d460d683c25cebdfededcdf782d7ae92
+PIGEN_STAMP := $(PIGEN_DIR)/.git/granit-$(PIGEN_COMMIT)
 PI_HOST ?= granit.local
 
-$(PIGEN_DIR):
-	git clone --depth 1 https://github.com/RPi-Distro/pi-gen.git $(PIGEN_DIR)
+# Stamp is named after the commit, so changing the pin triggers a new checkout
+$(PIGEN_STAMP):
+	git init -q $(PIGEN_DIR)
+	git -C $(PIGEN_DIR) fetch -q --depth 1 $(PIGEN_REPO) $(PIGEN_COMMIT)
+	git -C $(PIGEN_DIR) checkout -q -f --detach $(PIGEN_COMMIT)
+	rm -f $(PIGEN_DIR)/.git/granit-*
+	touch $@
 
-build: $(PIGEN_DIR) ## Build Granit OS image (Docker)
+build: $(PIGEN_STAMP) ## Build Granit OS image (Docker)
 	cp pi-gen/config $(PIGEN_DIR)/config
 	cp -r pi-gen/stage-granit $(PIGEN_DIR)/
-	touch $(PIGEN_DIR)/stage3/SKIP $(PIGEN_DIR)/stage4/SKIP $(PIGEN_DIR)/stage5/SKIP
-	touch $(PIGEN_DIR)/stage3/SKIP_IMAGES $(PIGEN_DIR)/stage4/SKIP_IMAGES $(PIGEN_DIR)/stage5/SKIP_IMAGES
+	# Export only the granit image, not the plain Lite image from stage2
+	touch $(PIGEN_DIR)/stage2/SKIP_IMAGES
 	chmod +x $(PIGEN_DIR)/stage-granit/*/00-run.sh 2>/dev/null || true
-	sed -i 's/if ! arch-test/if false \&\& ! arch-test/' $(PIGEN_DIR)/build.sh
 	cd $(PIGEN_DIR) && ./build-docker.sh
 
 provision: ## Provision Granit device via Ansible (PI_HOST=x.x.x.x)
